@@ -1,0 +1,6 @@
+{
+  "uuid": "clipboard-manager-phase1@local",
+  "name": "Clipboard Manager Phase 1",
+  "description": "Local development prototype. Reads clipboard text on changes and holds only the latest accepted text in memory. Writes text only on explicit D-Bus requests. No disk history or network access.",
+  "shell-version": ["50"]
+}

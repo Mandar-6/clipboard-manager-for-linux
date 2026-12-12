@@ -1,0 +1,26 @@
+[
+  {
+    "run": 1,
+    "window_mapped_ms": 684,
+    "sampled_peak_rss_kib": 118388,
+    "sampled_peak_pss_kib": 101295,
+    "focus_observation": "window_active=true restore_button_focused=true",
+    "exited": true
+  },
+  {
+    "run": 2,
+    "window_mapped_ms": 220,
+    "sampled_peak_rss_kib": 118560,
+    "sampled_peak_pss_kib": 99173,
+    "focus_observation": "window_active=true restore_button_focused=true",
+    "exited": true
+  },
+  {
+    "run": 3,
+    "window_mapped_ms": 248,
+    "sampled_peak_rss_kib": 120152,
+    "sampled_peak_pss_kib": 103924,
+    "focus_observation": "window_active=true restore_button_focused=true",
+    "exited": true
+  }
+]
