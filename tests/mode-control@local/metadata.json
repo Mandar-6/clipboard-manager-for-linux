@@ -1,0 +1,7 @@
+{
+  "uuid": "mode-control@local",
+  "name": "Phase 3 Session Mode Fixture",
+  "description": "Test-only session mode control for the isolated GNOME integration test.",
+  "shell-version": ["50"],
+  "session-modes": ["user", "unlock-dialog"]
+}

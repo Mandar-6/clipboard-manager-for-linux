@@ -2,7 +2,7 @@
 
 A lightweight, keyboard-friendly clipboard history tool for GNOME on Wayland.
 
-> **Status:** Phases 1 and 2 complete. The GTK-free Go history service is implemented and verified. The production clipboard connection and full picker are scheduled for Phases 3 and 4. See [Track.md](Track.md) for tasks, acceptance gates, decisions, and the change log.
+> **Status:** Phases 1 and 2 complete. Phase 3 capture passes isolated Wayland, XWayland, and simulated lock-mode tests; a real desktop lock check is pending. The full picker is scheduled for Phase 4. See [Track.md](Track.md) for tasks, acceptance gates, decisions, and the change log.
 
 ## Goal
 
@@ -36,7 +36,7 @@ Clipboard reads will be asynchronous, bounded by size, and timed out to protect 
 4. Build the searchable GTK picker and clipboard restore flow.
 5. Add per-user installation, recovery checks, and memory measurements.
 
-Phases 1 and 2 are **complete**; Phases 3–5 are **not started**. Build and installation instructions will be added as each phase is implemented. Every implementation change must update [Track.md](Track.md) with its phase, verification, and remaining work; this README will track supported behavior and setup instructions.
+Phases 1 and 2 are **complete**. Phase 3 is **implemented with a real desktop lock check pending**; Phases 4–5 are **not started**. Build and installation instructions will be added as each phase is implemented. Every implementation change must update [Track.md](Track.md) with its phase, verification, and remaining work; this README will track supported behavior and setup instructions.
 
 ## Phase 1 development
 
@@ -56,4 +56,8 @@ These are prototype measurements on the development laptop. See [measurement det
 
 The Go service stores exact text in SQLite under `$XDG_DATA_HOME/clipboard-manager/history.sqlite3` (default `~/.local/share/clipboard-manager/history.sqlite3`). It moves exact duplicates to the top and evicts oldest entries to enforce the documented limits. It rejects empty, invalid, NUL-containing, and oversized text. Search is bounded to 100 results and uses SQLite substring matching; Unicode case folding is not included.
 
-Build with `make service`; run storage tests with `make test` and the private D-Bus activation/recovery test with `make integration-service`. See [docs/phase2.md](docs/phase2.md) for the D-Bus contract and storage details. The service is not installed into the regular desktop yet. Its production extension connection arrives in Phase 3. A complete Phase 1 + Phase 2 verification run passed on 2026-12-22: the full Go suite, JavaScript policy and syntax checks, and both isolated integration scripts.
+Build with `make service`; run storage tests with `make test` and the private D-Bus activation/recovery test with `make integration-service`. See [docs/phase2.md](docs/phase2.md) for the D-Bus contract and storage details. The service is not installed into the regular desktop yet. The production extension connection is implemented in Phase 3. A complete Phase 1 + Phase 2 verification run passed on 2026-12-22: the full Go suite, JavaScript policy and syntax checks, and both isolated integration scripts.
+
+## Phase 3 capture
+
+The production GNOME 50 extension detects plain-text clipboard changes and sends accepted content to the local Go service. It supports pause/resume, skips password-manager sensitivity hints and oversized content, cancels stale work, and avoids recapturing text restored through its D-Bus interface. Native Wayland, XWayland, service-outage, and simulated lock-mode handling passed in isolated GNOME tests. A real desktop lock/unlock check remains pending. See [docs/phase3.md](docs/phase3.md) for the interface, tests, and limitations.

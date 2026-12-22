@@ -1,0 +1,6 @@
+{
+  "uuid": "clipboard-manager@local",
+  "name": "Clipboard Manager",
+  "description": "Records plain-text clipboard changes in a local user-owned history service. Clipboard text is sent only over the local session D-Bus; nothing is sent over the network. Sensitive clipboard hints are skipped.",
+  "shell-version": ["50"]
+}

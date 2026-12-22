@@ -55,15 +55,17 @@ func main() {
 		log.Fatal(err)
 	}
 	defer conn.Close()
+	// Register methods before owning the well-known name. D-Bus activation
+	// delivers the first call as soon as the name appears.
+	if err := conn.Export(&service{store}, objectPath, interfaceName); err != nil {
+		log.Fatal(err)
+	}
 	reply, err := conn.RequestName(busName, dbus.NameFlagDoNotQueue)
 	if err != nil {
 		log.Fatal(err)
 	}
 	if reply != dbus.RequestNameReplyPrimaryOwner {
 		log.Fatal("service already running")
-	}
-	if err := conn.Export(&service{store}, objectPath, interfaceName); err != nil {
-		log.Fatal(err)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

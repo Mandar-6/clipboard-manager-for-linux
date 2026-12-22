@@ -1,6 +1,6 @@
 # Clipboard Manager — Implementation Tracker
 
-Status: Phases 1 and 2 complete; Phases 3–5 have not started.
+Status: Phases 1 and 2 complete; Phase 3 automated checks pass, with a real desktop lock/unlock check pending; Phases 4–5 have not started.
 Last updated: 2026-12-22.
 
 ## Tracking rules
@@ -55,13 +55,15 @@ Acceptance: Storage/service tests pass, activation works, and the background pro
 
 ## Phase 3 — Clipboard capture
 
-Status: Not started. Depends on Phase 2.
+Status: Implementation complete; isolated session-mode transition verified, real desktop lock/unlock verification pending.
 
-- [ ] Connect the production extension to the history service.
-- [ ] Filter selection types and MIME types; respect sensitivity hints and add pause recording.
-- [ ] Bound reads and pending requests; handle timeouts, stale callbacks, missing owners, and service outages.
-- [ ] Disconnect signals, cancel reads, and release D-Bus exports when disabled; suspend capture while locked.
-- [ ] Test native Wayland and XWayland apps, rapid copies, oversized text, sensitivity hints, lock/unlock, and disable/re-enable.
+- [x] Connect the production extension to the history service.
+- [x] Filter selection types and MIME types; respect sensitivity hints and add pause recording.
+- [x] Bound reads and pending requests; handle timeouts, stale callbacks, missing owners, and service outages.
+- [x] Disconnect signals, cancel reads, and release D-Bus exports when disabled; suspend capture while locked.
+- [x] Test native Wayland and XWayland apps, rapid copies, oversized text, sensitivity hints, and disable/re-enable.
+- [x] Verify capture suspension and resumption across a simulated GNOME `user` → `unlock-dialog` → `user` transition in a disposable session.
+- [ ] Verify lock/unlock capture suspension interactively on the regular desktop.
 
 Acceptance: Normal copies reach history without Shell stalls or clipboard-content logs.
 
@@ -99,6 +101,15 @@ Acceptance: Installation and daily-use checks pass on Ubuntu 26.04 / GNOME 50 Wa
 | 2026-12-12 | Planning | Audited phases; added acceptance gates, lifecycle handling, storage semantics, and tracking rules. | Track.md, README.md | Documentation review. |
 | 2026-12-12 | Phase 1 | Added pinned Go/GTK prototype, bounded GJS clipboard bridge, extension package target, policy/integration tests, and benchmark tooling. Fixed fixture readiness/Wayland timing and sampler process-exit race. | cmd/, extension/, tests/, scripts/, Makefile, go.mod, go.sum, package.json, .gitignore, docs/, README.md, Track.md | Build/package passed; 3 policy tests and 6 integration scenarios passed; 3 desktop memory/focus measurements completed. |
 | 2026-12-22 | Phase 2 | Added SQLite history store, bounded search, D-Bus service/activation template, storage tests, and private-session integration test. | internal/history/, cmd/clipboard-service/, data/, scripts/phase2-integration.sh, docs/phase2.md, Makefile, go.mod, go.sum, README.md, Track.md | Storage tests and isolated activation/restart test passed; service does not load GTK. |
+| 2026-12-22 | Phase 3 | Added production GNOME capture extension, pause and restore D-Bus methods, isolated Wayland/XWayland/outage tests, and fixed service activation race. | extension/clipboard-manager@local/, tests/phase3-*.js, scripts/phase3-session.sh, cmd/clipboard-service/main.go, Makefile, docs/phase3.md, README.md, Track.md | Capture and outage integration passed; interactive lock/unlock pending. |
+| 2026-12-22 | Phase 3 | Added isolated session-mode fixture and lock lifecycle test; confirmed clipboard copies during simulated lock are absent from SQLite and capture resumes afterward. | tests/mode-control@local/, tests/phase3-lock.js, scripts/phase3-session.sh, docs/phase3.md, README.md, Track.md | `make integration-capture` passed on GNOME 50; real desktop lock/unlock remains pending. |
+
+## Phase 3 evidence
+
+- Isolated GNOME 50 integration passed: native Wayland and XWayland copies reached SQLite; pause/resume, rapid copies, oversized text, sensitive hints, restore suppression, and disable/re-enable worked.
+- Isolated outage test passed: failed D-Bus activation reported `service-error` without a Shell crash or stored item.
+- Phase 2 first-call activation race was fixed by exporting methods before owning the service name.
+- An isolated GNOME 50 `unlock-dialog` transition disabled the capture extension; a synthetic copy during that mode was absent from SQLite, and a copy after returning to `user` mode was stored. This tests extension lifecycle without locking the regular desktop. A physical screen lock/unlock check is still pending. See [docs/phase3.md](docs/phase3.md) for commands and interface details.
 
 ## Phase 2 evidence
 
