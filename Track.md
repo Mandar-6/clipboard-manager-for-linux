@@ -1,7 +1,7 @@
 # Clipboard Manager — Implementation Tracker
 
-Status: Phase 1 complete; Phases 2–5 have not started.
-Last updated: 2026-12-12.
+Status: Phases 1 and 2 complete; Phases 3–5 have not started.
+Last updated: 2026-12-22.
 
 ## Tracking rules
 
@@ -40,16 +40,16 @@ Acceptance: Native UI, capture, and restoration work on the target session. Reso
 
 ## Phase 2 — History service
 
-Status: Not started. Depends on Phase 1.
+Status: Complete. Verified on 2026-12-22.
 
-- [ ] Implement a GTK-free Go service with session D-Bus activation and single-instance ownership.
-- [ ] Create SQLite storage with schema versioning under XDG_DATA_HOME (default ~/.local/share/clipboard-manager).
-- [ ] Implement exact deduplication, recency ordering, and atomic oldest-first eviction.
-- [ ] Enforce count, per-item, and retained-text limits.
-- [ ] Add bounded search and D-Bus add/clear operations; document interfaces and error responses.
-- [ ] Handle unavailable or corrupt storage without silently deleting history.
-- [ ] Test persistence, duplicates, Unicode byte boundaries, whitespace, search escaping, eviction, and clearing.
-- [ ] Verify D-Bus activation and recovery after a service crash.
+- [x] Implement a GTK-free Go service with session D-Bus activation and single-instance ownership.
+- [x] Create SQLite storage with schema versioning under XDG_DATA_HOME (default ~/.local/share/clipboard-manager).
+- [x] Implement exact deduplication, recency ordering, and atomic oldest-first eviction.
+- [x] Enforce count, per-item, and retained-text limits.
+- [x] Add bounded search and D-Bus add/clear operations; document interfaces and error responses.
+- [x] Handle unavailable or corrupt storage without silently deleting history.
+- [x] Test persistence, duplicates, Unicode byte boundaries, whitespace, search escaping, eviction, and clearing.
+- [x] Verify D-Bus activation and recovery after a service crash.
 
 Acceptance: Storage/service tests pass, activation works, and the background process does not load GTK.
 
@@ -98,6 +98,16 @@ Acceptance: Installation and daily-use checks pass on Ubuntu 26.04 / GNOME 50 Wa
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | Planning | Audited phases; added acceptance gates, lifecycle handling, storage semantics, and tracking rules. | Track.md, README.md | Documentation review. |
 | 2026-12-12 | Phase 1 | Added pinned Go/GTK prototype, bounded GJS clipboard bridge, extension package target, policy/integration tests, and benchmark tooling. Fixed fixture readiness/Wayland timing and sampler process-exit race. | cmd/, extension/, tests/, scripts/, Makefile, go.mod, go.sum, package.json, .gitignore, docs/, README.md, Track.md | Build/package passed; 3 policy tests and 6 integration scenarios passed; 3 desktop memory/focus measurements completed. |
+| 2026-12-22 | Phase 2 | Added SQLite history store, bounded search, D-Bus service/activation template, storage tests, and private-session integration test. | internal/history/, cmd/clipboard-service/, data/, scripts/phase2-integration.sh, docs/phase2.md, Makefile, go.mod, go.sum, README.md, Track.md | Storage tests and isolated activation/restart test passed; service does not load GTK. |
+
+## Phase 2 evidence
+
+- Storage tests pass: persistence, exact text and duplicate ordering, invalid input, both eviction limits, search escaping, clear, permissions, and preservation of unknown/corrupt databases.
+- Private-session D-Bus integration passes: activation, add, private permissions, GTK-free process, restart after termination, and clear.
+- Build passes with the pinned `mattn/go-sqlite3` driver. SQLite's bundled C code emitted non-fatal compiler warnings. The focused Phase 2 suite passed. A complete verification run on 2026-12-22 also passed `go test ./...`, the three JavaScript policy tests, extension syntax check, and both isolated integration scripts.
+- Service interface, storage behavior, and reproduction commands: [docs/phase2.md](docs/phase2.md).
+- Production extension capture and picker integration remain in Phases 3 and 4.
+- Complete Phase 1 + Phase 2 rerun on 2026-12-22 exited successfully: full Go suite, JavaScript policy and syntax checks, private D-Bus activation/restart, and headless GNOME clipboard capture/restore and lifecycle checks.
 
 ## Phase 1 evidence
 

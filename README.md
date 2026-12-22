@@ -2,7 +2,7 @@
 
 A lightweight, keyboard-friendly clipboard history tool for GNOME on Wayland.
 
-> **Status:** Phase 1 complete: toolchain, native window, and clipboard bridge verified. Persistent history and the full picker are not implemented. See [Track.md](Track.md) for tasks, acceptance gates, decisions, and the change log.
+> **Status:** Phases 1 and 2 complete. The GTK-free Go history service is implemented and verified. The production clipboard connection and full picker are scheduled for Phases 3 and 4. See [Track.md](Track.md) for tasks, acceptance gates, decisions, and the change log.
 
 ## Goal
 
@@ -36,7 +36,7 @@ Clipboard reads will be asynchronous, bounded by size, and timed out to protect 
 4. Build the searchable GTK picker and clipboard restore flow.
 5. Add per-user installation, recovery checks, and memory measurements.
 
-Phase 1 is **complete**; Phases 2–5 are **not started**. Build and installation instructions will be added as each phase is implemented. Every implementation change must update [Track.md](Track.md) with its phase, verification, and remaining work; this README will track supported behavior and setup instructions.
+Phases 1 and 2 are **complete**; Phases 3–5 are **not started**. Build and installation instructions will be added as each phase is implemented. Every implementation change must update [Track.md](Track.md) with its phase, verification, and remaining work; this README will track supported behavior and setup instructions.
 
 ## Phase 1 development
 
@@ -50,4 +50,10 @@ See [docs/phase1.md](docs/phase1.md) for dependency installation, build commands
 - Sampled peak PSS was approximately 97–102 MiB while the window was open. No picker process remains after closing; history-service and incremental Shell memory are not measured yet.
 - The first binding build took approximately 15 minutes; a cached rebuild took 0.12 seconds. Generated CGo wrappers currently emit non-fatal compiler warnings about `free`.
 
-These are prototype measurements on the development laptop. See [measurement details](docs/phase1.md#measurements) and [raw results](docs/phase1-metrics.json) for methodology and limitations. The next phase is the GTK-free Go history service.
+These are prototype measurements on the development laptop. See [measurement details](docs/phase1.md#measurements) and [raw results](docs/phase1-metrics.json) for methodology and limitations. The next phase connects the GNOME extension to the history service.
+
+## Phase 2 service
+
+The Go service stores exact text in SQLite under `$XDG_DATA_HOME/clipboard-manager/history.sqlite3` (default `~/.local/share/clipboard-manager/history.sqlite3`). It moves exact duplicates to the top and evicts oldest entries to enforce the documented limits. It rejects empty, invalid, NUL-containing, and oversized text. Search is bounded to 100 results and uses SQLite substring matching; Unicode case folding is not included.
+
+Build with `make service`; run storage tests with `make test` and the private D-Bus activation/recovery test with `make integration-service`. See [docs/phase2.md](docs/phase2.md) for the D-Bus contract and storage details. The service is not installed into the regular desktop yet. Its production extension connection arrives in Phase 3. A complete Phase 1 + Phase 2 verification run passed on 2026-12-22: the full Go suite, JavaScript policy and syntax checks, and both isolated integration scripts.
