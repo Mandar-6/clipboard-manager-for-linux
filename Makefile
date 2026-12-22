@@ -1,4 +1,4 @@
-.PHONY: build test extension integration benchmark clean
+.PHONY: build test extension integration benchmark clean service integration-service
 build:
 	mkdir -p build
 	go build -o build/phase1-picker ./cmd/phase1-picker
@@ -20,3 +20,10 @@ benchmark: build
 
 clean:
 	rm -rf build
+
+service:
+	mkdir -p build
+	go build -o build/clipboard-service ./cmd/clipboard-service
+
+integration-service: service
+	bash scripts/phase2-integration.sh
