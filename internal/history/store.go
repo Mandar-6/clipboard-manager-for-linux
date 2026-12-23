@@ -172,8 +172,7 @@ func (s *Store) Search(ctx context.Context, query string, limit int) ([]Entry, e
 	if len(query) > MaxItemBytes {
 		return nil, errors.New("query too long")
 	}
-	pattern := "%" + strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(query) + "%"
-	rows, err := s.db.QueryContext(ctx, `SELECT id,text,created_at FROM entries WHERE text LIKE ? ESCAPE '\' ORDER BY id DESC LIMIT ?`, pattern, limit)
+	rows, err := s.db.QueryContext(ctx, `SELECT id,text,created_at FROM entries WHERE text LIKE ? ESCAPE '\' ORDER BY id DESC LIMIT ?`, likePattern(query), limit)
 	if err != nil {
 		return nil, err
 	}

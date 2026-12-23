@@ -1,4 +1,4 @@
-.PHONY: build test extension integration benchmark clean service integration-service extension-prod integration-capture integration-capture-outage
+.PHONY: build test extension integration benchmark clean service integration-service extension-prod integration-capture integration-capture-outage picker integration-picker
 build:
 	mkdir -p build
 	go build -o build/phase1-picker ./cmd/phase1-picker
@@ -11,6 +11,7 @@ test:
 	node --check tests/phase3-session.js
 	node --check tests/phase3-x11.js
 	node --check tests/phase3-outage.js
+	node --check tests/phase4-session.js
 
 extension:
 	mkdir -p build
@@ -41,3 +42,10 @@ integration-capture: service
 
 integration-capture-outage: service
 	PHASE3_OUTAGE=1 bash scripts/phase3-session.sh
+
+picker:
+	mkdir -p build
+	go build -o build/clipboard-picker ./cmd/clipboard-picker
+
+integration-picker: service picker
+	bash scripts/phase4-session.sh
