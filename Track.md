@@ -1,6 +1,6 @@
 # Clipboard Manager — Implementation Tracker
 
-Status: Phases 1 and 2 complete; Phase 3 automated checks pass with a real desktop lock/unlock check pending; Phase 4 implementation and isolated integration pass with interactive desktop checks pending; Phase 5 has not started.
+Status: Phases 1 and 2 complete; Phase 3 real desktop lock check pending; Phase 4 remaining interactive desktop checks pending; Phase 5 installation, isolated recovery, measurement, and user-reported reboot check complete.
 Last updated: 2026-12-23.
 
 ## Tracking rules
@@ -86,14 +86,16 @@ Acceptance: Keyboard and mouse workflows pass; closing the picker leaves no resi
 
 ## Phase 5 — Daily-use setup and measurement
 
-Status: Not started. Depends on Phase 4.
+Status: Complete. Isolated checks pass and the user verified launch, record selection, and paste after a full laptop restart.
 
-- [ ] Provide repeatable per-user install, update, and uninstall commands for binaries, extension, and D-Bus activation files.
-- [ ] Preserve history on uninstall unless deletion is explicitly requested.
-- [ ] Document dependencies, extension enablement, shortcut assignment, data location, privacy limitations, and troubleshooting.
-- [ ] Test login, reboot persistence, service crashes, extension disable/re-enable, and repeated installation.
-- [ ] Measure idle service RSS/PSS, incremental Shell memory, picker startup/search latency, disk usage, and repeated open/close behavior.
-- [ ] Publish measured results and remaining limitations here and in README.md.
+- [x] Provide repeatable per-user install, update, and uninstall commands for binaries, extension, and D-Bus activation files.
+- [x] Preserve history on uninstall unless deletion is explicitly requested.
+- [x] Document dependencies, extension enablement, shortcut assignment, data location, privacy limitations, and troubleshooting.
+- [x] Test login, reboot persistence, service crashes, extension disable/re-enable, and repeated installation.
+- [x] Measure idle service RSS/PSS, incremental Shell memory, picker startup/search latency, disk usage, and repeated open/close behavior.
+- [x] Publish measured results and remaining limitations here and in README.md.
+
+The user reported that the extension worked after logout/login and, after a full laptop restart, opened the manager with Super+C, selected a saved record, and pasted it. Isolated tests cover service crash recovery, fresh-session persistence, repeated installs, and extension disable/re-enable. The restart result is user-reported; no automated reboot was performed.
 
 Acceptance: Installation and daily-use checks pass on Ubuntu 26.04 / GNOME 50 Wayland.
 
@@ -111,6 +113,14 @@ Acceptance: Installation and daily-use checks pass on Ubuntu 26.04 / GNOME 50 Wa
 | 2026-12-22 | Phase 4 setup | Added a manual guide for build, user installation, GNOME logout/login, D-Bus and SQLite checks, first use, and troubleshooting. | setup.md, README.md, Track.md | Commands and paths reviewed against the current Makefile, service template, extension UUID, and live laptop setup. |
 | 2026-12-23 | Phase 4 setup | Confirmed the production extension is available after a full GNOME logout and login. | Track.md | User reported success; live `gnome-extensions info` shows `Enabled: Yes` and `State: ACTIVE`; `GetStatus` responded and the private SQLite database contains five entries. |
 | 2026-12-23 | Phase 4 setup | Clarified daily launch and optional SQLite inspection; documented a GNOME custom shortcut for the installed picker. | setup.md, README.md, Track.md | Documentation checked against the installed binary path and GNOME shortcut settings; shortcut creation remains a user action. |
+| 2026-12-23 | Phase 5 | Added repeatable per-user install/update/uninstall/status, a desktop launcher, isolated lifecycle test, picker timing fields in smoke output, and disposable GNOME memory/latency measurement. | scripts/manage-install.py, scripts/phase5-install.sh, scripts/measure-phase5.sh, scripts/phase5-metrics.py, cmd/clipboard-picker/main.go, Makefile, setup.md, docs/phase5.md, docs/phase5-metrics.json, README.md, Track.md | Install lifecycle and five-launch measurement passed with synthetic history; full reboot and regular desktop controls pending. |
+| 2026-12-23 | Phase 5 verification | Recorded user-reported full restart, Super+C launch, saved-record selection, and successful paste. | Track.md, README.md, docs/phase5.md | Daily-use flow worked after restart; remaining physical controls and lock behavior are tracked under Phases 3 and 4. |
+
+## Phase 5 evidence
+
+- Isolated install lifecycle passed: file modes, activation, repeated install and update, service crash/restart, fresh-session history persistence, uninstall retention, and explicit history deletion. No live history was touched.
+- The user confirmed the manager opened with Super+C after a full laptop restart and a selected record pasted successfully.
+- With 100 synthetic entries, idle service memory measured 13,024 KiB RSS / 11,109 KiB PSS. Extension enablement changed Shell by +264 KiB RSS / +946 KiB PSS in one headless session snapshot. Five picker mappings were 215 / 150 / 142 / 187 / 198 ms; populated search dispatch-to-results was 414 / 0 / 0 / 0 / 33 ms. All picker processes exited. SQLite files were 1,730,216 bytes including WAL and SHM. See [docs/phase5.md](docs/phase5.md) and [raw metrics](docs/phase5-metrics.json).
 
 ## Phase 4 evidence
 

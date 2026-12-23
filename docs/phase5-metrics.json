@@ -1,0 +1,56 @@
+{
+  "environment": "isolated headless GNOME 50 Wayland session; 100 synthetic entries; five picker launches",
+  "units": "KiB for process RSS/PSS; bytes for SQLite files; milliseconds for picker latency",
+  "shell_before": {
+    "rss_kib": 235756,
+    "pss_kib": 118569
+  },
+  "shell_after": {
+    "rss_kib": 236020,
+    "pss_kib": 119515
+  },
+  "shell_increment": {
+    "rss_kib": 264,
+    "pss_kib": 946
+  },
+  "service_idle": {
+    "rss_kib": 13024,
+    "pss_kib": 11109
+  },
+  "picker_runs": [
+    {
+      "items": 50,
+      "map_ms": 215,
+      "search_ms": 414
+    },
+    {
+      "items": 50,
+      "map_ms": 150,
+      "search_ms": 0
+    },
+    {
+      "items": 50,
+      "map_ms": 142,
+      "search_ms": 0
+    },
+    {
+      "items": 50,
+      "map_ms": 187,
+      "search_ms": 0
+    },
+    {
+      "items": 50,
+      "map_ms": 198,
+      "search_ms": 33
+    }
+  ],
+  "picker_all_exited": true,
+  "sqlite_files_bytes": {
+    "history.sqlite3-shm": 32768,
+    "history.sqlite3-wal": 1693352,
+    "history.sqlite3": 4096
+  },
+  "sqlite_total_bytes": 1730216,
+  "service_still_alive": true,
+  "shell_still_alive": true
+}
