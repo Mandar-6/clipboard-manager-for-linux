@@ -40,11 +40,15 @@ type picker struct {
 	busy       bool
 	closed     bool
 	smoke      string
+	started    time.Time
+	mapMS      int64
+	searchMS   int64
+	searchFrom time.Time
 }
 
 func main() {
 	app := adw.NewApplication("org.clipboardmanager.Picker", gio.ApplicationDefaultFlags)
-	p := &picker{app: app}
+	p := &picker{app: app, started: time.Now()}
 	if len(os.Args) == 2 && (os.Args[1] == "--smoke" || os.Args[1] == "--restore-first") {
 		p.smoke = os.Args[1]
 	}
@@ -67,14 +71,15 @@ func (p *picker) build() {
 	p.window.SetTitle("Clipboard Manager")
 	p.window.SetDefaultSize(600, 500)
 	p.window.ConnectMap(func() {
+		p.mapMS = time.Since(p.started).Milliseconds()
 		glib.IdleAdd(func() { p.search.GrabFocus() })
 	})
 	if p.smoke == "--smoke" {
 		p.window.ConnectMap(func() {
 			glib.TimeoutAdd(600, func() {
 				focus, ok := p.window.Focus().(*gtk.Text)
-				fmt.Printf("picker_mapped=true active=%t search_focused=%t items=%d state=%q\n",
-					p.window.IsActive(), ok && focus.IsAncestor(p.search), len(p.items), p.empty.Title())
+				fmt.Printf("picker_mapped=true active=%t search_focused=%t items=%d state=%q map_ms=%d search_ms=%d\n",
+					p.window.IsActive(), ok && focus.IsAncestor(p.search), len(p.items), p.empty.Title(), p.mapMS, p.searchMS)
 				p.window.Close()
 			})
 		})
@@ -102,6 +107,9 @@ func (p *picker) build() {
 	root.Append(header)
 
 	p.search = gtk.NewSearchEntry()
+	if p.smoke == "--smoke" {
+		p.search.SetText(os.Getenv("CLIPBOARD_PICKER_SMOKE_QUERY"))
+	}
 	p.search.SetPlaceholderText("Search clipboard history")
 	p.search.SetSearchDelay(80)
 	p.search.SetMarginTop(12)
@@ -178,6 +186,7 @@ func (p *picker) getReader() (*history.Reader, error) {
 }
 
 func (p *picker) refresh() {
+	p.searchFrom = time.Now()
 	p.generation++
 	generation := p.generation
 	if p.cancel != nil {
@@ -206,6 +215,7 @@ func (p *picker) refresh() {
 }
 
 func (p *picker) showResults(query string, items []history.Preview, err error) {
+	p.searchMS = time.Since(p.searchFrom).Milliseconds()
 	p.list.RemoveAll()
 	p.items = items
 	if errors.Is(err, os.ErrNotExist) {

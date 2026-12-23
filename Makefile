@@ -1,4 +1,4 @@
-.PHONY: build test extension integration benchmark clean service integration-service extension-prod integration-capture integration-capture-outage picker integration-picker
+.PHONY: build test extension integration benchmark clean service integration-service extension-prod integration-capture integration-capture-outage picker integration-picker install update uninstall install-status integration-install measure-phase5
 build:
 	mkdir -p build
 	go build -o build/phase1-picker ./cmd/phase1-picker
@@ -49,3 +49,21 @@ picker:
 
 integration-picker: service picker
 	bash scripts/phase4-session.sh
+
+install:
+	python3 scripts/manage-install.py install
+
+update:
+	python3 scripts/manage-install.py update
+
+uninstall:
+	python3 scripts/manage-install.py uninstall
+
+install-status:
+	python3 scripts/manage-install.py status
+
+integration-install:
+	bash scripts/phase5-install.sh
+
+measure-phase5:
+	bash scripts/measure-phase5.sh

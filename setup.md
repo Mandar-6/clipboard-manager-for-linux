@@ -1,36 +1,25 @@
-# Manual setup: Ubuntu GNOME Wayland
+# Setup: Ubuntu GNOME Wayland
 
-This guide runs the current development build on Ubuntu 26.04 with GNOME 50. Phase 5 will add a repeatable installer. The development dependencies are already present on the development laptop; no SQLite server or database credentials are needed.
+This guide installs the app for your user on Ubuntu 26.04 with GNOME 50. Run it from a GNOME Wayland session. No SQLite server or database credentials are needed. The installer compiles Go code, so it needs Go, make, a C compiler, pkg-config, GTK4 and libadwaita development packages, and SQLite development headers.
 
-## 1. Build
+On Ubuntu, install missing build dependencies with `sudo apt-get install golang-go build-essential pkg-config libgtk-4-dev libadwaita-1-dev libsqlite3-dev libgirepository1.0-dev`. The app also uses GNOME Shell, `gnome-extensions`, and `gdbus` from the desktop session. `sqlite3` is optional for the diagnostic query below.
+
+## 1. Install or update
 
 Open a terminal in your GNOME desktop session:
 
 ```sh
 cd ~/Desktop/MyRepos/clipboard-manager-for-linux
-make service picker extension-prod
+make install
 ```
 
-This creates `build/clipboard-service`, `build/clipboard-picker`, and `build/clipboard-manager@local.shell-extension.zip`. gotk4 may print non-fatal CGo `free` warnings.
+This builds the service and picker, installs both under `~/.local/bin`, installs D-Bus activation and a GNOME application launcher under your XDG data directory, and copies the extension there. It does not need `sudo`. Existing history is preserved. gotk4 may print non-fatal CGo `free` warnings.
 
-## 2. Install for your user
+For later source changes, run `make update`. To inspect installed files, run `make install-status`. Both install and update replace the installed binaries and extension. Log out and back in after a new extension install or JavaScript update so GNOME Shell reloads it.
 
-```sh
-install -Dm755 build/clipboard-service "$HOME/.local/bin/clipboard-service"
-install -Dm755 build/clipboard-picker "$HOME/.local/bin/clipboard-picker"
-mkdir -p "$HOME/.local/share/dbus-1/services"
-sed "s|@SERVICE_EXEC@|$HOME/.local/bin/clipboard-service|" \
-  data/org.clipboardmanager.Service.service.in \
-  > "$HOME/.local/share/dbus-1/services/org.clipboardmanager.Service.service"
-gnome-extensions install --force --print-uuid \
-  build/clipboard-manager@local.shell-extension.zip
-```
+**Save your work, log out of the GNOME desktop from its system menu, then sign back in.** A new terminal or screen lock does not reload a newly installed Shell extension.
 
-The last command should print `clipboard-manager@local`. These paths match the development laptop, where `XDG_DATA_HOME` is unset. If you set that variable, install the D-Bus file under `$XDG_DATA_HOME/dbus-1/services`. Run these commands as your normal user, without `sudo`.
-
-**Save your work, log out of the GNOME desktop from its system menu, then sign back in.** A new terminal or a screen lock does not restart GNOME Shell. The newly installed extension may remain invisible until this full logout and login.
-
-## 3. Enable and verify
+## 2. Enable and verify
 
 After signing back in, run:
 
@@ -49,7 +38,7 @@ gdbus call --session \
 
 The extension should show as enabled. `GetStatus` returns a count, pause flag, and state; `Ping` returns `('ready',)`. The service creates `~/.local/share/clipboard-manager/history.sqlite3` on startup. Its directory has mode `0700` and the database file `0600`.
 
-## 4. Daily use
+## 3. Daily use
 
 The enabled extension captures new text copies automatically, and D-Bus starts the history service when needed. To open the manager, run **only** the picker:
 
@@ -59,9 +48,9 @@ The enabled extension captures new text copies automatically, and D-Bus starts t
 
 Type to search, use Up/Down and Enter or click a row, then paste manually into another app. Escape closes the picker. The header provides Pause/Resume recording and confirmed Clear history.
 
-To avoid typing the picker command each time, open **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**, add a shortcut named `Clipboard Manager`, and set its command to `/home/mandar/.local/bin/clipboard-picker`. Choose an unused key combination. GNOME will then launch the picker when you press that combination. A desktop launcher and automatic shortcut setup belong to Phase 5.
+The installer also adds a **Clipboard Manager** application launcher. To use a key combination, open **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**, add a shortcut named `Clipboard Manager`, set its command to `/home/mandar/.local/bin/clipboard-picker` (substitute your home directory if different), and choose an unused key combination. Shortcut assignment is manual so the installer does not overwrite your existing GNOME bindings. You do not need to run the SQLite command each time.
 
-## 5. Optional SQLite check
+## 4. Optional SQLite check
 
 The following command is for checking the number of saved items; it is **not required** to open or use the picker. Copy a non-sensitive phrase first if you want to verify capture:
 
@@ -82,4 +71,8 @@ SQLite is an embedded file database: there is no host, port, username, or passwo
 | `Ping` fails | Check the D-Bus `.service` file and that its `Exec=` path points to the installed executable. |
 | Terminal prints Vulkan `INFO` messages | These graphics diagnostics did not stop startup if the picker window opened. |
 
-History is plain text on disk. Password-manager hints are skipped when present, but not every application marks sensitive text; pause recording before copying something you do not want saved. Source changes require rebuilding and reinstalling the binaries. Extension JavaScript changes require repackaging, reinstalling, and a new GNOME login.
+## 5. Uninstall
+
+From the repository, run `make uninstall` to remove the installed binaries, D-Bus activation file, launcher, and extension. Your SQLite history stays on disk. To remove history too, run `python3 scripts/manage-install.py uninstall --delete-history`; this permanently deletes the database and its SQLite sidecar files. Log out and back in after removal to unload cached Shell extension code.
+
+History is plain text on disk. Password-manager hints are skipped when present, but not every application marks sensitive text; pause recording before copying something you do not want saved. The service creates the history directory with mode `0700` and the database with mode `0600`. The history database is a local SQLite file, and its count command is only diagnostic.
