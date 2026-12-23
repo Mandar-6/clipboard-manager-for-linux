@@ -1,7 +1,7 @@
 # Clipboard Manager — Implementation Tracker
 
-Status: Phases 1 and 2 complete; Phase 3 automated checks pass, with a real desktop lock/unlock check pending; Phases 4–5 have not started.
-Last updated: 2026-12-22.
+Status: Phases 1 and 2 complete; Phase 3 automated checks pass with a real desktop lock/unlock check pending; Phase 4 implementation and isolated integration pass with interactive desktop checks pending; Phase 5 has not started.
+Last updated: 2026-12-23.
 
 ## Tracking rules
 
@@ -69,15 +69,18 @@ Acceptance: Normal copies reach history without Shell stalls or clipboard-conten
 
 ## Phase 4 — Picker
 
-Status: Not started. Depends on Phase 3.
+Status: Implemented. Isolated integration passes; interactive desktop checks pending.
 
-- [ ] Build an on-demand GTK4/libadwaita window with focused search and bounded result previews.
-- [ ] Keep database work off the UI thread and ignore stale search results.
-- [ ] Support arrows, Enter, Escape, mouse selection, clear history, and pause recording.
-- [ ] Open SQLite read-only and route mutations through the service.
-- [ ] Restore selected text through the extension; close only after success and suppress duplicate recapture.
-- [ ] Show empty-history, no-results, storage-error, and extension-unavailable states.
-- [ ] Verify Unicode, multiline text, focus, repeated invocation, and manual paste after exit.
+- [x] Build an on-demand GTK4/libadwaita window with focused search and bounded result previews.
+- [x] Keep database work off the UI thread and ignore stale search results.
+- [x] Implement arrows, Enter, Escape, mouse selection, confirmed clear history, and pause recording controls.
+- [x] Open SQLite read-only and route mutations through the service.
+- [x] Restore selected text through the extension; close only after success and suppress duplicate recapture.
+- [x] Implement empty-history, no-results, storage-error, and extension-unavailable states.
+- [x] Verify Unicode, multiline text, focus, and manual paste after exit in an isolated GNOME session.
+- [x] Verify no-results, pause/resume, and confirmed clear-history controls through GTK accessibility actions in an isolated session.
+- [x] Verify the storage-error UI state and repeated invocation in an isolated session.
+- [ ] Verify physical keyboard and mouse workflows interactively on the regular desktop.
 
 Acceptance: Keyboard and mouse workflows pass; closing the picker leaves no resident GTK process.
 
@@ -103,6 +106,19 @@ Acceptance: Installation and daily-use checks pass on Ubuntu 26.04 / GNOME 50 Wa
 | 2026-12-22 | Phase 2 | Added SQLite history store, bounded search, D-Bus service/activation template, storage tests, and private-session integration test. | internal/history/, cmd/clipboard-service/, data/, scripts/phase2-integration.sh, docs/phase2.md, Makefile, go.mod, go.sum, README.md, Track.md | Storage tests and isolated activation/restart test passed; service does not load GTK. |
 | 2026-12-22 | Phase 3 | Added production GNOME capture extension, pause and restore D-Bus methods, isolated Wayland/XWayland/outage tests, and fixed service activation race. | extension/clipboard-manager@local/, tests/phase3-*.js, scripts/phase3-session.sh, cmd/clipboard-service/main.go, Makefile, docs/phase3.md, README.md, Track.md | Capture and outage integration passed; interactive lock/unlock pending. |
 | 2026-12-22 | Phase 3 | Added isolated session-mode fixture and lock lifecycle test; confirmed clipboard copies during simulated lock are absent from SQLite and capture resumes afterward. | tests/mode-control@local/, tests/phase3-lock.js, scripts/phase3-session.sh, docs/phase3.md, README.md, Track.md | `make integration-capture` passed on GNOME 50; real desktop lock/unlock remains pending. |
+| 2026-12-22 | Phase 4 | Added read-only bounded SQLite preview reader, on-demand GTK4/libadwaita picker, async search and D-Bus controls, and isolated picker integration including accessibility control checks. | internal/history/, cmd/clipboard-picker/, tests/phase4-*, scripts/phase4-session.sh, Makefile, docs/phase4.md, README.md, Track.md | Reader tests and isolated GNOME picker workflow passed; physical keyboard/mouse check pending. |
+| 2026-12-22 | Phase 4 setup | Confirmed the user service activates and creates a private SQLite database. Documented that a newly installed extension remains invisible to an already-running GNOME Wayland Shell until a full desktop logout and login. | docs/phase4.md, README.md, Track.md | Live service `Ping` returned `ready`; database directory/file modes are `0700`/`0600`; Shell started before extension installation and did not list it. |
+| 2026-12-22 | Phase 4 setup | Added a manual guide for build, user installation, GNOME logout/login, D-Bus and SQLite checks, first use, and troubleshooting. | setup.md, README.md, Track.md | Commands and paths reviewed against the current Makefile, service template, extension UUID, and live laptop setup. |
+| 2026-12-23 | Phase 4 setup | Confirmed the production extension is available after a full GNOME logout and login. | Track.md | User reported success; live `gnome-extensions info` shows `Enabled: Yes` and `State: ACTIVE`; `GetStatus` responded and the private SQLite database contains five entries. |
+| 2026-12-23 | Phase 4 setup | Clarified daily launch and optional SQLite inspection; documented a GNOME custom shortcut for the installed picker. | setup.md, README.md, Track.md | Documentation checked against the installed binary path and GNOME shortcut settings; shortcut creation remains a user action. |
+
+## Phase 4 evidence
+
+- Read-only reader tests pass for missing database, schema rejection, bounded previews, exact Unicode and multiline retrieval, and literal search escaping.
+- Isolated GNOME 50 picker integration passes for empty and populated history, no-results and storage-error states, mapped window with focused search, pause/resume, confirmed clear history, repeated invocation, exact restore and manual paste after picker exit, failed restore leaving the window open, and clean process exit.
+- The picker loads at most 50 short previews and fetches full text only when selected. Search and D-Bus work run outside GTK's UI thread; a generation counter drops stale results.
+- AT-SPI actions verified search, pause/resume, and clear. Its synthetic keyboard events could not reliably reach the headless window. Physical keyboard and mouse checks remain pending. See [docs/phase4.md](docs/phase4.md).
+- The regular desktop now loads the production extension after a full logout and login. The extension is active, its status endpoint responds, and SQLite has stored entries. This does not yet verify every physical keyboard and mouse picker workflow.
 
 ## Phase 3 evidence
 
