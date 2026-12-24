@@ -147,7 +147,7 @@ def install():
     install_extension()
     print("Installed service, picker, desktop launcher, and GNOME extension for this user.")
     print("Log out of the GNOME desktop and sign back in to load the extension code.")
-    print(f"Then run: gnome-extensions enable {UUID}")
+    print(f"If it is still disabled after login, run: gnome-extensions enable {UUID}")
     print(f"History was preserved at {HISTORY_DIR}")
 
 

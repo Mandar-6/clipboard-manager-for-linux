@@ -2,7 +2,7 @@
 
 A lightweight, keyboard-friendly clipboard history tool for GNOME on Wayland.
 
-For build, installation, SQLite checks, and first use, follow [setup.md](setup.md).
+For first-time installation, run `./setup.sh` from this repository and then log out of GNOME and sign back in. The command checks dependencies, installs the app, enables the extension for the next login, and checks the service. For details and later updates, follow [setup.md](setup.md).
 For daily use, launch `~/.local/bin/clipboard-picker` or assign it a GNOME custom keyboard shortcut; the SQLite command in the setup guide is only a diagnostic check.
 
 > **Status:** Phase 5 installation, recovery, measurements, and user-reported post-reboot use are complete. A real desktop lock check and some physical picker controls remain to verify. See [Track.md](Track.md) for tasks and evidence.
@@ -69,12 +69,12 @@ The production GNOME 50 extension detects plain-text clipboard changes and sends
 
 Build the on-demand GTK4/libadwaita picker with `make picker`, then run `./build/clipboard-picker` from a GNOME Wayland session with the history service and production extension available. Search is focused when the window opens. Up/Down selects a result, Enter or a mouse click copies it back through the extension, and Escape closes the window. Pause/Resume and confirmed Clear history controls are in the header. The picker reads SQLite without write access, loads bounded previews, and fetches full text only on selection. It stays open if restoration fails.
 
-After first installing the production extension from its zip, log out of the **GNOME desktop** and sign back in before enabling it. Opening a new terminal does not reload GNOME Shell; otherwise `gnome-extensions` may say the installed extension does not exist. The Phase 4 setup details are in [docs/phase4.md](docs/phase4.md).
+After first installing the production extension, log out of the **GNOME desktop** and sign back in so Shell loads it. The one-command setup enables it for that next login. If you install the extension manually from a zip, enable it after signing back in. The Phase 4 setup details are in [docs/phase4.md](docs/phase4.md).
 
 `make integration-picker` passes in a disposable GNOME session for empty and populated history, no search matches, storage errors, search focus, pause/resume, confirmed clear, repeated invocation, exact Unicode and multiline restoration, manual paste after picker exit, missing-extension behavior, and process exit. Physical keyboard and mouse interaction on the regular desktop remain pending. See [docs/phase4.md](docs/phase4.md) for controls, setup, and verification.
 
 ## Phase 5 daily use
 
-Run `make install` from the repository, then log out of GNOME and sign back in before enabling `clipboard-manager@local`. Later, use `make update`; `make uninstall` preserves saved history. The installer adds a desktop launcher. Assign `~/.local/bin/clipboard-picker` to an unused GNOME custom keyboard shortcut for daily use. The service activates automatically; no separate SQLite connection command is needed. Full instructions are in [setup.md](setup.md).
+Run `./setup.sh` from the repository, then log out of GNOME and sign back in. It checks missing Ubuntu dependencies, installs the app, enables `clipboard-manager@local` for the next login, and verifies the history service. Later, use `make update`; `make uninstall` preserves saved history. The installer adds a desktop launcher. Assign `~/.local/bin/clipboard-picker` to an unused GNOME custom keyboard shortcut for daily use. The service activates automatically; no separate SQLite connection command is needed. Full instructions are in [setup.md](setup.md).
 
 The isolated lifecycle test passes for repeated install/update, crash recovery, a fresh D-Bus session, and history-preserving removal. The user reported that after a full laptop restart, Super+C opened the manager and a selected saved record pasted successfully. With 100 synthetic entries, idle service memory measured 13,024 KiB RSS / 11,109 KiB PSS. Five picker launches mapped in 142–215 ms and each exited; the SQLite files totaled 1,730,216 bytes including WAL and SHM. See [Phase 5 measurements and limitations](docs/phase5.md) and [raw metrics](docs/phase5-metrics.json).
