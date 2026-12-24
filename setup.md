@@ -1,30 +1,29 @@
 # Setup: Ubuntu GNOME Wayland
 
-This guide installs the app for your user on Ubuntu 26.04 with GNOME 50. Run it from a GNOME Wayland session. No SQLite server or database credentials are needed. The installer compiles Go code, so it needs Go, make, a C compiler, pkg-config, GTK4 and libadwaita development packages, and SQLite development headers.
+This guide installs the app for your user on Ubuntu 26.04 with GNOME 50. Run it from a GNOME Wayland session. No SQLite server or database credentials are needed.
 
-On Ubuntu, install missing build dependencies with `sudo apt-get install golang-go build-essential pkg-config libgtk-4-dev libadwaita-1-dev libsqlite3-dev libgirepository1.0-dev`. The app also uses GNOME Shell, `gnome-extensions`, and `gdbus` from the desktop session. `sqlite3` is optional for the diagnostic query below.
+The setup command checks for Go, make, a C compiler, pkg-config, GTK4, libadwaita, SQLite, and GObject Introspection development files. If Ubuntu packages are missing, it runs `sudo apt-get install` for only those packages and may ask for your password. `sqlite3` is optional for the diagnostic query below.
 
-## 1. Install or update
+## 1. First-time setup
 
 Open a terminal in your GNOME desktop session:
 
 ```sh
 cd ~/Desktop/MyRepos/clipboard-manager-for-linux
-make install
+./setup.sh
 ```
 
-This builds the service and picker, installs both under `~/.local/bin`, installs D-Bus activation and a GNOME application launcher under your XDG data directory, and copies the extension there. It does not need `sudo`. Existing history is preserved. gotk4 may print non-fatal CGo `free` warnings.
+This builds the service and picker, installs both under `~/.local/bin`, installs D-Bus activation and a GNOME application launcher under your XDG data directory, copies the extension, enables it for the next GNOME login, and checks that the service responds. Existing history and other GNOME extensions are preserved. The installer itself runs as your user; only missing Ubuntu packages require `sudo`. gotk4 may print non-fatal CGo `free` warnings.
 
-For later source changes, run `make update`. To inspect installed files, run `make install-status`. Both install and update replace the installed binaries and extension. Log out and back in after a new extension install or JavaScript update so GNOME Shell reloads it.
+For later source changes, run `make update`. To inspect installed files, run `make install-status`. Both commands replace the installed binaries and extension. Log out and back in after a new extension install or JavaScript update so GNOME Shell reloads it.
 
 **Save your work, log out of the GNOME desktop from its system menu, then sign back in.** A new terminal or screen lock does not reload a newly installed Shell extension.
 
-## 2. Enable and verify
+## 2. Open it
 
-After signing back in, run:
+After signing back in, open **Clipboard Manager** from Applications. You can also assign a keyboard shortcut. The setup command enables the extension for the new session, so there is no separate enable command. To check its state if something seems wrong, run:
 
 ```sh
-gnome-extensions enable clipboard-manager@local
 gnome-extensions info clipboard-manager@local
 gdbus call --session \
   --dest org.gnome.Shell.Extensions.ClipboardManager \
@@ -36,7 +35,7 @@ gdbus call --session \
   --method org.clipboardmanager.Service.Ping
 ```
 
-The extension should show as enabled. `GetStatus` returns a count, pause flag, and state; `Ping` returns `('ready',)`. The service creates `~/.local/share/clipboard-manager/history.sqlite3` on startup. Its directory has mode `0700` and the database file `0600`.
+The extension should show as enabled. `GetStatus` returns a count, pause flag, and state; `Ping` returns `('ready',)`. If the extension is disabled, run `gnome-extensions enable clipboard-manager@local`. The service creates `~/.local/share/clipboard-manager/history.sqlite3` on startup. Its directory has mode `0700` and the database file `0600`.
 
 ## 3. Daily use
 
@@ -48,7 +47,7 @@ The enabled extension captures new text copies automatically, and D-Bus starts t
 
 Type to search, use Up/Down and Enter or click a row, then paste manually into another app. Escape closes the picker. The header provides Pause/Resume recording and confirmed Clear history.
 
-The installer also adds a **Clipboard Manager** application launcher. To use a key combination, open **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**, add a shortcut named `Clipboard Manager`, set its command to `/home/mandar/.local/bin/clipboard-picker` (substitute your home directory if different), and choose an unused key combination. Shortcut assignment is manual so the installer does not overwrite your existing GNOME bindings. You do not need to run the SQLite command each time.
+The installer adds a **Clipboard Manager** application launcher. To use a key combination, open **Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts**, add a shortcut named `Clipboard Manager`, set its command to the absolute path of `~/.local/bin/clipboard-picker` (for this laptop, `/home/mandar/.local/bin/clipboard-picker`), and choose an unused key combination. Shortcut assignment is manual so the installer does not overwrite your existing GNOME bindings. An existing shortcut such as Super+C keeps working. You do not need to run the SQLite command each time.
 
 ## 4. Optional SQLite check
 
